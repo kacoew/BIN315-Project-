@@ -1,0 +1,70 @@
+# Lager WGCNA-modulene på en Mac med R 4.4 og Bioconductor 3.20 (samme oppsett som Charlene).
+# data/wgcna_modules.rds legges i repoet BARE hvis alle 21 modulstørrelsene er like Charlenes,
+# og bare hvis fila ikke finnes i repoet fra før.
+name: WGCNA-moduler
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/wgcna-modules.yml"
+      - ".github/scripts/make_modules.R"
+  workflow_dispatch:
+
+jobs:
+  modules:
+    name: Moduler på ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        # Apple Silicon og Intel, siden vi ikke vet hvilken Mac Charlene har
+        os: [macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.4.1"
+
+      - name: Installer pakker (Bioconductor 3.20, som Charlene)
+        shell: Rscript {0}
+        run: |
+          options(install.packages.compile.from.source = "never")
+          install.packages("BiocManager")
+          BiocManager::install(version = "3.20", ask = FALSE, update = FALSE)
+          BiocManager::install(c("DESeq2", "WGCNA", "ggplot2", "knitr"),
+                               ask = FALSE, update = FALSE)
+
+      - name: Lag modulene og sammenlign med Charlenes
+        run: Rscript .github/scripts/make_modules.R
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modules-${{ matrix.os }}
+          path: out/
+          if-no-files-found: warn
+
+      - name: Legg modul-fila i repoet hvis den er lik Charlenes
+        run: |
+          if [ "$(cat out/match.txt)" != "TRUE" ]; then
+            echo "::warning title=Ikke lik (${{ matrix.os }})::Modulene ble ikke like Charlenes. Ingenting lagres."
+            exit 0
+          fi
+          git fetch origin main
+          if git cat-file -e origin/main:data/wgcna_modules.rds 2>/dev/null; then
+            echo "data/wgcna_modules.rds finnes allerede i repoet. Endrer ingenting."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B save origin/main
+          cp out/wgcna_modules.rds data/wgcna_modules.rds
+          git add data/wgcna_modules.rds
+          git commit -m "WGCNA-moduler fra GitHub Actions (${{ matrix.os }}), like Charlenes" \
+                     -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+          git push origin HEAD:main || echo "::warning::Push feilet. En annen jobb var trolig først."
