@@ -13,7 +13,7 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+knitr::opts_chunk$set(echo = TRUE, comment = NA, warning = FALSE, message = FALSE)
 ```
 
 # Sammendrag
@@ -49,7 +49,31 @@ Genuttrykksdataene ble hentet fra Gene Expression Omnibus (GEO; tilgangsnummer G
 
 Datasettet består av bulk RNA-seq av post mortem-vev fra fusiform gyrus fra 219 pasienter med Alzheimers sykdom (AD) og 70 aldersmatchede, nevrologisk friske kontroller, sekvensert på Illumina HiSeq 2500.
 
-Vi brukte tabellen med rå gentellinger laget av NCBI (reads mappet mot GRCh38.p13; 39 376 gener). Diagnose, alder, kjønn og Braak-stadium (I–VI) ble hentet fra GEO series matrix. Braak-stadium manglet for to prøver, og alder og kjønn for én prøve hver. Vi kontrollerte at prøve-ID-ene i gentellingstabellen og prøveinformasjonen samsvarte og sto i samme rekkefølge.
+Vi brukte tabellen med rå gentellinger laget av NCBI (reads mappet mot GRCh38.p13; 39 376 gener). Diagnose, alder, kjønn og Braak-stadium (I–VI) ble hentet fra GEO series matrix.Vi kontrollerte at prøve-ID-ene i gentellingstabellen og prøveinformasjonen samsvarte og sto i samme rekkefølge.
+
+Koden under viser hvordan dataene ble lastet ned, og hvordan tabellen med prøveinformasjon ble laget. Den kjøres ikke når rapporten knittes (`eval = FALSE`).
+
+```{bash download, eval=FALSE}
+mkdir -p data
+curl -L -o data/GSE125583_raw_counts.tsv.gz "https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&acc=GSE125583&format=file&file=GSE125583_raw_counts_GRCh38.p13_NCBI.tsv.gz"
+curl -L -o data/GSE125583_series_matrix.txt.gz "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE125nnn/GSE125583/matrix/GSE125583_series_matrix.txt.gz"
+```
+
+```{r make-traits, eval=FALSE}
+sm <- readLines(gzfile("data/GSE125583_series_matrix.txt.gz"))
+field <- function(l) gsub('"', "", strsplit(l, "\t")[[1]][-1])
+traits <- data.frame(sample = field(grep("^!Sample_geo_accession", sm, value = TRUE)))
+for (l in grep("^!Sample_characteristics_ch1", sm, value = TRUE)) {
+  v <- field(l); traits[[sub(":.*", "", v[1])]] <- sub("^[^:]*: ", "", v)
+}
+traits$tissue <- NULL
+names(traits) <- c("sample", "case_id", "diagnosis", "age", "sex", "braak")
+traits$diagnosis <- ifelse(traits$diagnosis == "control", "control", "AD")
+traits$age <- suppressWarnings(as.numeric(traits$age))
+traits$sex[traits$sex == "NA"] <- NA
+traits$braak[traits$braak == "NA"] <- NA
+write.csv(traits, "data/GSE125583_traits.csv", row.names = FALSE)
+```
 
 ```{r, innlesing}
 # Gentellinger: gener i rader og prøver i kolonner
@@ -73,7 +97,7 @@ counts[1:4, 1:4]
 head(traits)
 ```
 
-## Forbehandling
+## Forbehandling/preprocessing
 
 Gener med minst 10 tellinger i minst 20 % av prøvene (58 av 289) ble beholdt, slik at 21 487 gener gjensto. Tellingene ble normalisert for bibliotekstørrelse og transformert med variansstabiliserende transformasjon (VST) i DESeq2 (Love et al. 2014).
 
@@ -87,8 +111,10 @@ counts.filtered <- counts[keep, , drop = FALSE]
 
 # Kontroller antall prøver som kreves og antall gener som beholdes
 min.samples
-nrow(counts.filtered)
+cat("Antall gener beholdt:", nrow(counts.filtered))
 ```
+
+
 
 ```{r, normalisering}
 library(DESeq2)
@@ -119,7 +145,7 @@ For å undersøke de største variasjonsmønstrene i genuttrykket brukte vi prin
 
 ## Koekspresjonsnettverk
 
-Et signert koekspresjonsnettverk ble bygget fra alle 21 487 genene med WGCNA (Langfelder & Horvath 2008), slik at bare positivt korrelerte gener havner i samme modul. Soft-thresholding power ble satt til 20, den laveste verdien som ga et tilnærmet skalafritt nettverk (R² ≥ 0,80). Modulene ble funnet med `blockwiseModules` (maksimal blokkstørrelse 5 000 gener, minste modulstørrelse 40, terskel for sammenslåing 0,25). Gener uten modul får fargen grey. Fordi WGCNA ga ulike moduler på to datamaskiner, ble modulene lagret i én fil og brukt i alle videre analyser.
+Et koekspresjonsnettverk ble bygget fra alle 21 487 genene med WGCNA (Langfelder & Horvath 2008), slik at bare positive korrelerte gener havnet i samme modul. Soft-thresholding power ble satt til 20, den laveste verdien som ga et tilnærmet skalafritt nettverk (R² ≥ 0,80). Modulene ble funnet med `blockwiseModules` (maksimal blokkstørrelse 5 000 gener, minste modulstørrelse 40, terskel for sammenslåing 0,25). Gener uten modul får fargen grey. Fordi WGCNA ga ulike moduler på to datamaskiner, ble modulene lagret i én fil og brukt i alle videre analyser.
 
 ## Moduler og kliniske variabler
 
