@@ -1,5 +1,5 @@
 ---
-title: "Project"
+title: "Genmoduler i fusiform gyrus som følger Braak-stadium ved Alzheimers sykdom"
 author: "Kachina A Øwre & Charlene A Boyle"
 date: "2026-10-27"
 output:
@@ -16,17 +16,26 @@ output:
 knitr::opts_chunk$set(echo = TRUE, comment = NA, warning = FALSE, message = FALSE)
 ```
 
-# Sammendrag
-150 ord - spørsmål -> data -> metode -> hovedfunn -> betydning
+# Abstrakt
+Alzheimers sykdom (AD) diagnostiseres ut fra symptomer, mens spredningen av tau-patologi i hjernen beskrives med Braak-stadium. Vi undersøkte om genmodulene som er assosiert med Braak-stadium i fusiform gyrus, er de samme som er assosiert med AD-diagnose. Vi analyserte bulk RNA-seq fra 219 AD-pasienter og 70 kontroller. Vi fant med WGCNA 20 koekspresjonsmoduler. Modulene ble testet mot diagnose og Braak-stadium, justert for alder og kjønn. Når begge variablene var med i samme modell, var ti moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler var assosiert med begge. Brown-modulen var anriket for synapsegener og hadde lavere uttrykk ved AD. Magenta-modulen som var anriket for myelingener, var bare assosiert med Braak-stadium. De fleste modulene følger altså både diagnose og patologi, men myelingener kan følge tau-patologien tettere enn diagnosen.
 
 # Innledning
-~300 ord. Plan: AD → Braak → fusiform gyrus → kunnskapshull + spørsmål.
-Unsupervised learning: (a) PCA/hierarchal clustering/heatmap to get an initial overview of the data, (b) network analysis and module detection, (c) GO enrichment analysis of modules, (d) pathway analysis of selected pathways. Work in groups of four.
+Alzheimers sykdom er en nevrodegenerativ sykdom som fører til demens. Dette kjennetegnes av amyloid-β-plakk og floker av tau-protein i hjernen (Ribeiro-dos-Santos et al. 2023). Tau-flokene sprer seg i et fast mønster. Braak-stadium (I–VI) beskriver hvor langt spredningen har kommet fra området ved entorhinal cortex (I–II), via limbiske områder som hippocampus (III–IV), til store deler av hjernebarken (V–VI) (Braak & Braak 1991).
+
+Diagnosen AD settes ut fra symptomer mens personen lever, mens Braak-stadium bestemmes etter døden. Derfor er det nyttig å skille genuttrykk som følger patologien, fra genuttrykk som følger diagnosen. Fusiform gyrus ligger i temporallappen og er viktig for å gjenkjenne ansikter og objekter. Temporallappen rammes tidligere i sykdomsforløpet enn frontallappen (Srinivasan et al. 2020). Ribeiro-dos-Santos et al. (2023) fant koekspresjonsmoduler i fusiform gyrus i det samme datasettet som vi bruker, men de sammenlignet bare AD-pasienter og kontroller. Det er derfor ukjent om noen moduler følger Braak-stadium mer enn diagnosen.
+
+Gener som jobber sammen har ofte korrelert uttrykk. WGCNA samler gener i moduler og oppsummerer hver modul med én verdi per prøve, en eigengene (Langfelder & Horvath 2008). Eigengenene kan da testes mot kliniske variabler, som diagnose og Braak-stadium.
 
 
 ## Forskningsspørsmål
 
 Er genmodulene (koekspresjonsmoduler) som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?
+
+Diagnose: Hvilke genmoduler er assosiert med Alzheimer?
+
+Braak: Hvilke genmoduler er assosiert med nevropatologisk sykdomsstadium?
+
+Biologi: Hvilke moduler overlapper, og hvilke biologiske funksjoner representerer de?
 
 
 # Metode
@@ -99,7 +108,7 @@ head(traits)
 
 ## Forbehandling/preprocessing
 
-Gener med minst 10 tellinger i minst 20 % av prøvene (58 av 289) ble beholdt, slik at 21 487 gener gjensto. Tellingene ble normalisert for bibliotekstørrelse og transformert med variansstabiliserende transformasjon (VST) i DESeq2 (Love et al. 2014).
+Gener med minst 10 tellinger i minst 20 % av prøvene (58 av 289) ble beholdt, slik at 21 487 gener gjensto av 39 376. Tellingene ble normalisert for bibliotekstørrelse og transformert med variansstabiliserende transformasjon (VST) i DESeq2 (Love et al. 2014).
 
 ```{r, filtrere data}
 # Minste antall prøver: 20 % av alle prøvene, rundet opp
@@ -169,7 +178,6 @@ Alle analysene ble gjort i R (versjon `r getRversion()`) med DESeq2 (`r packageV
 
 # Resultater
 
-## Oversikt
 
 ```{r, PCA, alzheimer og kontrollgruppe}
 library(ggplot2)
@@ -271,6 +279,10 @@ plotDendroAndColors(
 )
 
 ```
+
+**Figur 3.** Hierarkisk klustering av prøvene basert på VST-transformert genuttrykk (euklidsk avstand, complete linkage). Fargestripene under treet viser diagnose (laks = AD, turkis = kontroll) og Braak-stadium (fra mørk lilla for I til gul for VI).
+
+Den hierarkiske klusteringen viste ingen tydelige grupper etter diagnose eller Braak-stadium. Kontrollprøvene var spredt i hele treet, og prøver fra ulike Braak-stadier lå om hverandre (figur 3).
 
 
 ## Koekspresjonsmoduler
@@ -474,9 +486,9 @@ WGCNA::labeledHeatmap(
 
 ```
 
-![Figur 3. Modulenes korrelasjoner med Alzheimer-diagnose og Braak-stadium. Rødt viser positiv og blått negativ korrelasjon. * markerer FDR < 0,05. Ujusterte analyser.](figures/Heatmap.png)
+![Figur 4. Modulenes korrelasjoner med Alzheimer-diagnose og Braak-stadium. Rødt viser positiv og blått negativ korrelasjon. * markerer FDR < 0,05. Ujusterte analyser.](figures/Heatmap.png)
 
-I de ujusterte analysene var 13 moduler signifikant assosiert med Alzheimer-diagnose og 11 med Braak-stadium (FDR < 0,05). Alle de 11 Braak-assosierte modulene var også assosiert med diagnose (figur 3). Pink-modulen hadde den sterkeste positive korrelasjonen med begge variablene (henholdsvis 0,42 og 0,43), mens brown-modulen hadde den sterkeste negative korrelasjonen (−0,38 og −0,37).
+I de ujusterte analysene var 13 moduler signifikant assosiert med Alzheimer-diagnose og 11 med Braak-stadium (FDR < 0,05). Alle de 11 Braak-assosierte modulene var også assosiert med diagnose (figur 4). Pink-modulen hadde den sterkeste positive korrelasjonen med begge variablene (henholdsvis 0,42 og 0,43), mens brown-modulen hadde den sterkeste negative korrelasjonen (−0,38 og −0,37).
 
 
 ```{r, sammenheng med diagnose når kjønn og alder tas med}
@@ -541,6 +553,8 @@ table(
 )
 ```
 
+Alle 125 prøvene i Braak-stadium V og VI var fra AD-pasienter. I stadium I–IV fantes både AD-pasienter (92) og kontroller (70). To AD-prøver manglet Braak-stadium.
+
 ```{r, moduler-diagnos-braak}
 
 # Braak behandles som seks kategorier
@@ -597,7 +611,7 @@ joint.results
 
 ```
 
-Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer. Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05).
+Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer. Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, blant dem green, bare var assosiert med diagnose.
 
 
 
@@ -733,9 +747,9 @@ ggsave("GO_modules.png", go.figure,
        
 ```
 
-![Figur 4. GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.](figures/GO.png)
+![Figur 5. GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.](figures/GO.png)
 
-GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 4). Alle disse funnene hadde justert p-verdi < 0,05.
+GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 5). Alle disse funnene hadde justert p-verdi < 0,05.
 
 
 ```{r KEGG, cache = TRUE}
@@ -1006,6 +1020,10 @@ fit.columns <- grep(
 fit.check["4490", fit.columns, drop = FALSE]
 ```
 
+**Figur 6.** Uttrykk av MT1B (Entrez-ID 4490) i hver prøve, gruppert etter Braak-stadium og farget etter diagnose. Y-aksen viser log2(normaliserte tellinger + 1).
+
+Det sterkeste Braak-funnet i DESeq2 var MT1B (Entrez-ID 4490). Genet hadde null tellinger i mange prøver og høye tellinger i andre, i alle Braak-stadier, uten en tydelig trend (figur 6). Vi tolker derfor dette funnet med forsiktighet.
+
 
 ## Pathway-analyse
 
@@ -1042,13 +1060,18 @@ knitr::include_graphics("hsa04724.AD_vs_control.png")
 
 ```
 
-Pathview-figuren for glutamaterg synapse viste lavere uttrykk av flere kartlagte gener i Alzheimer-gruppen sammenlignet med kontrollgruppen.
+**Figur 7.** KEGG-pathwayen for glutamaterg synapse (hsa04724) med log2-foldendringer for AD mot kontroll fra DESeq2. Grønt viser lavere og rødt høyere uttrykk i AD, og grått viser liten eller ingen endring.
+
+Pathview-figuren for glutamaterg synapse viste lavere uttrykk av flere kartlagte gener i Alzheimer-gruppen sammenlignet med kontrollgruppen (figur 7).
 
 
 
 ## Hub-gener
 
 ```{r, hub gener}
+# Pakken lastes i GO-chunken, men den hoppes over når GO hentes fra cache
+library(org.Hs.eg.db)
+
 # Finn de ti genene som følger hver modul tettest
 hub.genes <- do.call(
   rbind,
@@ -1109,7 +1132,7 @@ hub.genes
 
 ```
 
-Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak.
+Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak. I magenta-modulen var FA2H, DBNDD2 og CNP de sterkeste hub-genene, og GAL3ST1 var også blant de ti. Ingen av dem var assosiert med diagnose, og tre var assosiert med Braak-stadium. I green-modulen var alle ti hub-genene assosiert med diagnose og to med Braak-stadium.
 
 
 ```{r}
@@ -1119,6 +1142,15 @@ Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifi
 
 # Diskusjon
 
+De fleste modulene som fulgte Braak-stadium, fulgte også diagnose. Fire av de seks Braak-assosierte modulene (blue, brown, pink og red) var også assosiert med diagnose i felles modellen. Dette er forventet, fordi alle prøvene i Braak-stadium V og VI kom fra AD-pasienter. Bare i stadium I–IV fantes begge gruppene, og det er disse prøvene som gjør det mulig å skille effektene.
+
+Magenta-modulen var unntaket. Den var bare assosiert med Braak-stadium når diagnose var med i modellen. Modulen var anriket for myelinisering, og flere hub-gener, CNP, FA2H og GAL3ST1, som er typiske gener i oligodendrocytter som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i myelin følger spredningen av tau-patologi tettere enn symptomene (Nasrabady et al. 2018).
+
+Brown-modulen hadde lavere uttrykk ved AD og ved høyere Braak-stadium, og var anriket for synaptisk signalering. Pathview-figuren viste lavere uttrykk av flere gener i glutamaterg synapse. Dette passer med tap av nevroner og synapser ved AD (Srinivasan et al. 2020). Pink-modulen hadde den sterkeste positive sammenhengen og var anriket for kromatinorganisering, men betydningen av dette er mer usikker. Hub-genene våre var andre enn dem Ribeiro-dos-Santos et al. (2023) fant i samme datasett, men de brukte en annen forbehandling og en eldre versjon av referansegenomet.
+
+Studien har flere begrensninger. Dataene er bulk RNA-seq, så en endring i en modul kan skyldes at andelen celletyper endres, og ikke at genuttrykket i hver celle endres. Prøvene er tatt etter døden, på ett tidspunkt, så vi kan ikke si noe om årsak og virkning. Det var få prøver i Braak-stadium I og II. Regulatoranalysen bygger på ChIP-seq fra andre celletyper, som levercellelinjer, og må tolkes forsiktig. WGCNA ga også ulike moduler på to datamaskiner, så modulgrensene er ikke helt stabile.
+
+Samlet tyder resultatene på at mye av genuttrykket i fusiform gyrus følger både diagnose og patologi, mens myelinrelaterte gener kan være spesielt knyttet til Braak-stadium. Dette bør testes videre med enkeltkjernedata (snRNA-seq), som kan skille celletypene.
 
 # Referanser
 
