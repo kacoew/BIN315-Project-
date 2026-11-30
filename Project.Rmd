@@ -1144,11 +1144,13 @@ Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifi
 
 De fleste modulene som fulgte Braak-stadium, fulgte også diagnose. Fire av de seks Braak-assosierte modulene (blue, brown, pink og red) var også assosiert med diagnose i felles modellen. Dette er forventet, fordi alle prøvene i Braak-stadium V og VI kom fra AD-pasienter. Bare i stadium I–IV fantes begge gruppene, og det er disse prøvene som gjør det mulig å skille effektene.
 
-Magenta-modulen var unntaket. Den var bare assosiert med Braak-stadium når diagnose var med i modellen. Modulen var anriket for myelinisering, og flere hub-gener, CNP, FA2H og GAL3ST1, som er typiske gener i oligodendrocytter som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i myelin følger spredningen av tau-patologi tettere enn symptomene (Nasrabady et al. 2018).
+Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen. Modulen var anriket for myelinisering, og flere hub-gener, CNP, FA2H og GAL3ST1, som er typiske gener i oligodendrocytter som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i myelin følger spredningen av tau-patologi tettere enn symptomene (Nasrabady et al. 2018).
 
 Brown-modulen hadde lavere uttrykk ved AD og ved høyere Braak-stadium, og var anriket for synaptisk signalering. Pathview-figuren viste lavere uttrykk av flere gener i glutamaterg synapse. Dette passer med tap av nevroner og synapser ved AD (Srinivasan et al. 2020). Pink-modulen hadde den sterkeste positive sammenhengen og var anriket for kromatinorganisering, men betydningen av dette er mer usikker. Hub-genene våre var andre enn dem Ribeiro-dos-Santos et al. (2023) fant i samme datasett, men de brukte en annen forbehandling og en eldre versjon av referansegenomet.
 
 Studien har flere begrensninger. Dataene er bulk RNA-seq, så en endring i en modul kan skyldes at andelen celletyper endres, og ikke at genuttrykket i hver celle endres. Prøvene er tatt etter døden, på ett tidspunkt, så vi kan ikke si noe om årsak og virkning. Det var få prøver i Braak-stadium I og II. Regulatoranalysen bygger på ChIP-seq fra andre celletyper, som levercellelinjer, og må tolkes forsiktig. WGCNA ga også ulike moduler på to datamaskiner, så modulgrensene er ikke helt stabile.
+
+Diagnose og Braak-stadium var tett forbundet i datasettet, noe som gjør det vanskelig å skille deres sammenhenger med genuttrykket. Selv om begge ble inkludert i modellen, må resultatene tolkes forsiktig.
 
 Samlet tyder resultatene på at mye av genuttrykket i fusiform gyrus følger både diagnose og patologi, mens myelinrelaterte gener kan være spesielt knyttet til Braak-stadium. Dette bør testes videre med enkeltkjernedata (snRNA-seq), som kan skille celletypene.
 
