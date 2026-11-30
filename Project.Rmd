@@ -31,11 +31,11 @@ Gener som jobber sammen har ofte korrelert uttrykk. WGCNA samler gener i moduler
 
 Er alle genmodulene som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?
 
-Diagnose: Hvilke genmoduler er assosiert med Alzheimer?
+**1. Diagnose:** Hvilke genmoduler er assosiert med Alzheimer?
 
-Braak: Hvilke genmoduler er assosiert med nevropatologisk sykdomsstadium?
+**2. Braak:** Hvilke genmoduler er assosiert med nevropatologisk sykdomsstadium?
 
-Biologi: Hvilke moduler overlapper, og hvilke biologiske funksjoner representerer de?
+**3. Biologi:** Hvilke moduler overlapper, og hvilke biologiske funksjoner representerer de?
 
 
 # Metode
@@ -371,6 +371,8 @@ WGCNA identifiserte 20 genmoduler, mens 3 216 gener ikke ble tildelt en modul.
 
 ## Moduler og kliniske variabler
 
+### Diagnose og Braak hver for seg (spørsmål 1 og 2)
+
 ```{r, klargjor traits}
 
 # Diagnose: kontroll = 0, AD = 1
@@ -491,6 +493,8 @@ WGCNA::labeledHeatmap(
 I de ujusterte analysene var 13 moduler signifikant assosiert med Alzheimer-diagnose og 11 med Braak-stadium (FDR < 0,05). Alle de 11 Braak-assosierte modulene var også assosiert med diagnose (figur 4). Pink-modulen hadde den sterkeste positive korrelasjonen med begge variablene (henholdsvis 0,42 og 0,43), mens brown-modulen hadde den sterkeste negative korrelasjonen (−0,38 og −0,37).
 
 
+### Diagnose justert for alder og kjønn (spørsmål 1)
+
 ```{r, sammenheng med diagnose når kjønn og alder tas med}
 
 # Klargjør alder og kjønn
@@ -536,6 +540,10 @@ adjusted.results <- adjusted.results[
 
 adjusted.results
 ```
+
+Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer.
+
+### Diagnose og Braak i samme modell (spørsmål 2 og 3)
 
 ```{r, diagnose og braak}
 
@@ -611,11 +619,119 @@ joint.results
 
 ```
 
-Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer. Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var bare assosiert med diagnose.
+Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var bare assosiert med diagnose (figur 5).
+
+```{r, venn-moduler, fig.width = 8, fig.height = 6.2}
+# Venn-diagram over modulene i den felles modellen (joint.results)
+library(ggplot2)
+
+DIAGNOSIS_COLOR <- "#2a78d6"   # blå
+BRAAK_COLOR <- "#eb6834"       # oransje
+INK <- "#0b0b0b"
+INK_SECONDARY <- "#52514e"
+
+# Del modulene inn i områdene: bare diagnose, begge, bare Braak, ingen
+venn.groups <- function(results, fdr = 0.05) {
+  diagnosis <- results$Diagnosis_FDR < fdr
+  braak <- results$Braak_FDR < fdr
+  group <- ifelse(diagnosis & braak, "both",
+           ifelse(diagnosis, "diagnosis",
+           ifelse(braak, "braak", "none")))
+  lapply(split(results$Module, group), sort)
+}
+
+# Punkter langs en sirkel, til å tegne sirkelen
+circle.points <- function(x0, r, n = 300) {
+  angle <- seq(0, 2 * pi, length.out = n)
+  data.frame(x = x0 + r * cos(angle), y = r * sin(angle))
+}
+
+# Modulnavn under hverandre, med en prikk i modulens farge
+module.labels <- function(modules, x, y.top, step = 0.36) {
+  if (length(modules) == 0) return(NULL)
+  data.frame(module = modules, x = x, y = y.top - step * (seq_along(modules) - 1))
+}
+
+plot.module.venn <- function(results, fdr = 0.05) {
+  groups <- venn.groups(results, fdr)
+  n <- function(g) length(groups[[g]])
+  r <- 2.1
+  centers <- c(diagnosis = -1.15, braak = 1.15)
+
+  # Hver liste sentreres vertikalt i sitt område
+  list.top <- function(g, step = 0.36) 0.5 * step * (n(g) - 1) - 0.15
+  labels <- rbind(
+    module.labels(groups$diagnosis, -2.15, list.top("diagnosis")),
+    module.labels(groups$both, -0.3, list.top("both")),
+    module.labels(groups$braak, 1.75, list.top("braak"))
+  )
+
+  # Moduler uten sammenheng: to rader under diagrammet
+  none <- groups$none
+  per.row <- ceiling(length(none) / 2)
+  none.labels <- data.frame(
+    module = none,
+    x = -2.9 + 1.55 * ((seq_along(none) - 1) %% per.row),
+    y = -2.95 - 0.38 * ((seq_along(none) - 1) %/% per.row)
+  )
+  all.labels <- rbind(labels, none.labels)
+
+  headers <- data.frame(
+    x = c(-2.0, 0, 2.0, -2.95),
+    y = c(list.top("diagnosis") + 0.42, list.top("both") + 0.42,
+          list.top("braak") + 0.42, -2.55),
+    label = c(sprintf("Bare diagnose (%d)", n("diagnosis")),
+              sprintf("Begge (%d)", n("both")),
+              sprintf("Bare Braak (%d)", n("braak")),
+              sprintf("Ingen av dem (%d)", n("none"))),
+    hjust = c(0.5, 0.5, 0.5, 0)
+  )
+
+  ggplot() +
+    geom_polygon(data = circle.points(centers["diagnosis"], r), aes(x, y),
+                 fill = DIAGNOSIS_COLOR, alpha = 0.10,
+                 colour = DIAGNOSIS_COLOR, linewidth = 0.9) +
+    geom_polygon(data = circle.points(centers["braak"], r), aes(x, y),
+                 fill = BRAAK_COLOR, alpha = 0.10,
+                 colour = BRAAK_COLOR, linewidth = 0.9) +
+    annotate("text", x = centers["diagnosis"] - 0.9, y = r + 0.35,
+             label = sprintf("Diagnose (%d moduler)", n("diagnosis") + n("both")),
+             fontface = "bold", size = 4.6, colour = INK) +
+    annotate("text", x = centers["braak"] + 0.9, y = r + 0.35,
+             label = sprintf("Braak-stadium (%d moduler)", n("braak") + n("both")),
+             fontface = "bold", size = 4.6, colour = INK) +
+    geom_text(data = headers, aes(x, y, label = label, hjust = hjust),
+              size = 3.6, colour = INK_SECONDARY, fontface = "italic") +
+    geom_point(data = all.labels, aes(x, y, fill = I(module)),
+               shape = 21, size = 3.4, colour = INK, stroke = 0.4) +
+    geom_text(data = all.labels, aes(x + 0.14, y, label = module),
+              hjust = 0, size = 3.7, colour = INK) +
+    coord_equal(xlim = c(-3.4, 3.4), ylim = c(-3.5, 2.6), clip = "off") +
+    labs(
+      title = "Genmoduler assosiert med diagnose og Braak-stadium",
+      subtitle = paste0("Felles modell: eigengene ~ diagnose + Braak + alder + kjønn, FDR < ",
+                        format(fdr, decimal.mark = ","))
+    ) +
+    theme_void(base_size = 12) +
+    theme(
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.title = element_text(face = "bold", colour = INK, hjust = 0.5),
+      plot.subtitle = element_text(colour = INK_SECONDARY, hjust = 0.5,
+                                   margin = margin(t = 4, b = 10)),
+      plot.margin = margin(12, 12, 12, 12)
+    )
+}
+
+plot.module.venn(joint.results)
+```
+
+**Figur 5.** Moduler som var assosiert med diagnose (blå sirkel), Braak-stadium (oransje sirkel) eller begge (overlappet) i den felles modellen med diagnose, Braak-stadium, alder og kjønn (FDR < 0,05). Modulene under sirklene var ikke assosiert med noen av dem.
 
 
 
 ## Funksjonell anrikning
+
+Her undersøker vi hvilke biologiske funksjoner fire utvalgte moduler har (spørsmål 3).
 
 ```{r, genlister moduler}
 
@@ -747,9 +863,9 @@ ggsave("GO_modules.png", go.figure,
        
 ```
 
-**Figur 5.** GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.
+**Figur 6.** GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.
 
-GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 5). Alle disse funnene hadde justert p-verdi < 0,05.
+GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 6). Alle disse funnene hadde justert p-verdi < 0,05.
 
 
 ```{r KEGG, cache = TRUE}
@@ -857,6 +973,8 @@ Regulatoranalysen viste overrepresentasjon av kjente målgener for blant annet F
 
 
 ## Differensielt uttrykk
+
+Som støtte til spørsmål 1 og 2 testet vi også hvert gen for seg.
 
 ```{r, DESeq2-klargjoring}
 # Lag en egen kopi av prøveinformasjonen
@@ -1020,9 +1138,9 @@ fit.columns <- grep(
 fit.check["4490", fit.columns, drop = FALSE]
 ```
 
-**Figur 6.** Uttrykk av MT1B (Entrez-ID 4490) i hver prøve, gruppert etter Braak-stadium og farget etter diagnose. Y-aksen viser log2(normaliserte tellinger + 1).
+**Figur 7.** Uttrykk av MT1B (Entrez-ID 4490) i hver prøve, gruppert etter Braak-stadium og farget etter diagnose. Y-aksen viser log2(normaliserte tellinger + 1).
 
-Det sterkeste Braak-funnet i DESeq2 var MT1B (Entrez-ID 4490). Genet hadde null tellinger i mange prøver og høye tellinger i andre, i alle Braak-stadier, uten en tydelig trend (figur 6). Vi tolker derfor dette funnet med forsiktighet.
+Det sterkeste Braak-funnet i DESeq2 var MT1B (Entrez-ID 4490). Genet hadde null tellinger i mange prøver og høye tellinger i andre, i alle Braak-stadier, uten en tydelig trend (figur 7). Vi tolker derfor dette funnet med forsiktighet.
 
 
 ## Pathway-analyse
@@ -1060,9 +1178,9 @@ knitr::include_graphics("hsa04724.AD_vs_control.png")
 
 ```
 
-**Figur 7.** KEGG-pathwayen for glutamaterg synapse (hsa04724) med log2-foldendringer for AD mot kontroll fra DESeq2. Grønt viser lavere og rødt høyere uttrykk i AD, og grått viser liten eller ingen endring.
+**Figur 8.** KEGG-pathwayen for glutamaterg synapse (hsa04724) med log2-foldendringer for AD mot kontroll fra DESeq2. Grønt viser lavere og rødt høyere uttrykk i AD, og grått viser liten eller ingen endring.
 
-Pathview-figuren for glutamaterg synapse viste lavere uttrykk av flere kartlagte gener i Alzheimer-gruppen sammenlignet med kontrollgruppen (figur 7).
+Pathview-figuren for glutamaterg synapse viste lavere uttrykk av flere kartlagte gener i Alzheimer-gruppen sammenlignet med kontrollgruppen (figur 8).
 
 
 
@@ -1137,15 +1255,25 @@ Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifi
 
 # Diskusjon
 
+## Diagnose og Braak overlapper
+
 De fleste modulene som fulgte Braak-stadium, fulgte også diagnose. Fire av de seks Braak-assosierte modulene (blue, brown, pink og red) var også assosiert med diagnose i felles modellen. Dette er forventet, fordi alle prøvene i Braak-stadium V og VI kom fra AD-pasienter. Bare i stadium I–IV fantes begge gruppene, og det er disse prøvene som gjør det mulig å skille effektene.
+
+## Moduler som bare følger Braak
 
 Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen. Modulen var anriket for myelinisering, og flere hub-gener, CNP, FA2H og GAL3ST1, som er typiske gener i oligodendrocytter som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i myelin følger spredningen av tau-patologi tettere enn symptomene (Nasrabady et al. 2018).
 
+## Biologiske funksjoner
+
 Brown-modulen hadde lavere uttrykk ved AD og ved høyere Braak-stadium, og var anriket for synaptisk signalering. Pathview-figuren viste lavere uttrykk av flere gener i glutamaterg synapse. Dette passer med tap av nevroner og synapser ved AD (Srinivasan et al. 2020). Pink-modulen hadde den sterkeste positive sammenhengen og var anriket for kromatinorganisering, men betydningen av dette er mer usikker. Hub-genene våre var andre enn dem Ribeiro-dos-Santos et al. (2023) fant i samme datasett, men de brukte en annen forbehandling og en eldre versjon av referansegenomet.
+
+## Begrensninger
 
 Studien har flere begrensninger. Dataene er bulk RNA-seq, så en endring i en modul kan skyldes at andelen celletyper endres, og ikke at genuttrykket i hver celle endres. Prøvene er tatt etter døden, på ett tidspunkt, så vi kan ikke si noe om årsak og virkning. Det var få prøver i Braak-stadium I og II. Regulatoranalysen bygger på ChIP-seq fra andre celletyper, som levercellelinjer, og må tolkes forsiktig. WGCNA ga også ulike moduler på to datamaskiner, så modulgrensene er ikke helt stabile.
 
 Diagnose og Braak-stadium var tett forbundet i datasettet, noe som gjør det vanskelig å skille deres sammenhenger med genuttrykket. Selv om begge ble inkludert i modellen, må resultatene tolkes forsiktig.
+
+## Konklusjon
 
 Samlet tyder resultatene på at mye av genuttrykket i fusiform gyrus følger både diagnose og patologi, mens myelinrelaterte gener kan være spesielt knyttet til Braak-stadium. Dette bør testes videre med enkeltkjernedata (snRNA-seq), som kan skille celletypene.
 
