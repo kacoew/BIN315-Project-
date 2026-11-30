@@ -11,7 +11,7 @@
 
 <meta name="author" content="Kachina A Øwre &amp; Charlene A Boyle" />
 
-<meta name="date" content="2026-10-27" />
+<meta name="date" content="2026-12-01" />
 
 <title>Er alle genmodulene som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?</title>
 
@@ -1676,7 +1676,7 @@ border-radius: 0px;
 Braak-stadium i fusiform gyrus, de samme som er assosiert med
 Alzheimer-diagnose, og hvilke funksjoner har de?</h1>
 <h4 class="author">Kachina A Øwre &amp; Charlene A Boyle</h4>
-<h4 class="date">2026-10-27</h4>
+<h4 class="date">2026-12-01</h4>
 
 </div>
 
@@ -1688,14 +1688,14 @@ spredningen av tau-patologi i hjernen beskrives med Braak-stadium. Vi
 undersøkte om genmodulene som er assosiert med Braak-stadium i fusiform
 gyrus, er de samme som er assosiert med AD-diagnose. Vi analyserte bulk
 RNA-seq fra 219 AD-pasienter og 70 kontroller. Vi fant med WGCNA 20
-koekspresjonsmoduler. Modulene ble testet mot diagnose og Braak-stadium,
-justert for alder og kjønn. Når begge variablene var med i samme modell,
-var ti moduler assosiert med diagnose og seks med Braak-stadium. Fire
-moduler var assosiert med begge. Brown-modulen var anriket for
-synapsegener og hadde lavere uttrykk ved AD. Magenta-modulen som var
-anriket for myelingener, var bare assosiert med Braak-stadium. De fleste
-modulene følger altså både diagnose og patologi, men myelingener kan
-følge tau-patologien tettere enn diagnosen.</p>
+koekspresjonsmoduler som ble testet mot diagnose og Braak-stadium,
+justert for alder og kjønn. Ti moduler var assosiert med diagnose og
+seks med Braak-stadium. Fire moduler var assosiert med begge.
+Brown-modulen var anriket for synapsegener og hadde lavere uttrykk ved
+AD. Magenta-modulen var anriket for myelingener og bare assosiert med
+Braak-stadium. De fleste Braak-assosierte modulene fulgte altså også
+diagnose, men myelinrelatert genuttrykk kan følge tau-patologien tettere
+enn diagnosen.</p>
 </div>
 <div id="innledning" class="section level1" number="2">
 <h1><span class="header-section-number">2</span> Innledning</h1>
@@ -1723,9 +1723,6 @@ kliniske variabler, som diagnose og Braak-stadium.</p>
 <div id="forskningsspørsmål" class="section level2" number="2.1">
 <h2><span class="header-section-number">2.1</span>
 Forskningsspørsmål</h2>
-<p>Er alle genmodulene som er assosiert med Braak-stadium i fusiform
-gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke
-funksjoner har de?</p>
 <p><strong>1. Diagnose:</strong> Hvilke genmoduler er assosiert med
 Alzheimer?</p>
 <p><strong>2. Braak:</strong> Hvilke genmoduler er assosiert med
@@ -1741,40 +1738,18 @@ forbehandling og en utforskende analyse fant vi genmoduler med WGCNA,
 testet om modulene var assosiert med diagnose og Braak-stadium, og
 undersøkte hvilke funksjoner de har. Differensielt uttrykk og
 pathway-analyse ble brukt som støtte.</p>
-<div id="oversikt-over-analysen" class="section level2" number="3.1">
-<h2><span class="header-section-number">3.1</span> Oversikt over
-analysen</h2>
-<ol style="list-style-type: decimal">
-<li><strong>Forbehandling:</strong> filtrering og VST (lab 2)</li>
-<li><strong>Utforskende analyse:</strong> PCA og hierarkisk klustering
-(lab 4)</li>
-<li><strong>Koekspresjonsnettverk:</strong> WGCNA (lab 6)</li>
-<li><strong>Moduler og kliniske variabler:</strong> korrelasjoner og
-lineære modeller (lab 6)</li>
-<li><strong>Funksjonell anrikning:</strong> GO, KEGG og regulatorer (lab
-3 og 7)</li>
-<li><strong>Differensielt uttrykk og pathway-analyse:</strong> DESeq2 og
-pathview (lab 3 og 7)</li>
-<li><strong>Hub-gener:</strong> genene med høyest kME (lab 6)</li>
-</ol>
-</div>
-<div id="data" class="section level2" number="3.2">
-<h2><span class="header-section-number">3.2</span> Data</h2>
+<div id="data" class="section level2" number="3.1">
+<h2><span class="header-section-number">3.1</span> Data</h2>
 <p>Genuttrykksdataene ble hentet fra Gene Expression Omnibus (GEO;
-tilgangsnummer GSE125583) (Srinivasan et al. 2020). Dataene er offentlig
-tilgjengelige og kan gjenbrukes, i tråd med FAIR-prinsippene (Wilkinson
-et al. 2016).</p>
+tilgangsnummer GSE125583) (Srinivasan et al. 2020).</p>
 <p>Datasettet består av bulk RNA-seq av post mortem-vev fra fusiform
-gyrus fra 219 pasienter med Alzheimers sykdom (AD) og 70 aldersmatchede,
-nevrologisk friske kontroller, sekvensert på Illumina HiSeq 2500.</p>
+gyrus fra 219 pasienter med AD og 70 aldersmatchede, nevrologisk friske
+kontroller, sekvensert på Illumina HiSeq 2500.</p>
 <p>Vi brukte tabellen med rå gentellinger laget av NCBI (reads mappet
 mot GRCh38.p13; 39 376 gener). Diagnose, alder, kjønn og Braak-stadium
-(I–VI) ble hentet fra GEO series matrix.Vi kontrollerte at prøve-ID-ene
+(I–VI) ble hentet fra GEO series matrix. Vi kontrollerte at prøve-ID-ene
 i gentellingstabellen og prøveinformasjonen samsvarte og sto i samme
 rekkefølge.</p>
-<p>Koden under viser hvordan dataene ble lastet ned, og hvordan tabellen
-med prøveinformasjon ble laget. Den kjøres ikke når rapporten knittes
-(<code>eval = FALSE</code>).</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> data</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> data/GSE125583_raw_counts.tsv.gz <span class="st">&quot;https://www.ncbi.nlm.nih.gov/geo/download/?type=rnaseq_counts&amp;acc=GSE125583&amp;format=file&amp;file=GSE125583_raw_counts_GRCh38.p13_NCBI.tsv.gz&quot;</span></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-L</span> <span class="at">-o</span> data/GSE125583_series_matrix.txt.gz <span class="st">&quot;https://ftp.ncbi.nlm.nih.gov/geo/series/GSE125nnn/GSE125583/matrix/GSE125583_series_matrix.txt.gz&quot;</span></span></code></pre></div>
@@ -1824,14 +1799,12 @@ med prøveinformasjon ble laget. Den kjøres ikke når rapporten knittes
 5 GSM3577572   11-92        AD  83   M    IV
 6 GSM3577573   08-34        AD  85   M    IV</code></pre>
 </div>
-<div id="forbehandlingpreprocessing" class="section level2" number="3.3">
-<h2><span class="header-section-number">3.3</span>
-Forbehandling/preprocessing</h2>
+<div id="preprosessering" class="section level2" number="3.2">
+<h2><span class="header-section-number">3.2</span> Preprosessering</h2>
 <p>Gener med minst 10 tellinger i minst 20 % av prøvene (58 av 289) ble
-beholdt, slik at 21 487 gener gjensto av 39 376. Tellingene ble
-normalisert for bibliotekstørrelse og transformert med
-variansstabiliserende transformasjon (VST) i DESeq2 (Love et
-al. 2014).</p>
+beholdt, og 21 487 av 39 376 gener gjensto. Tellingene ble normalisert
+for bibliotekstørrelse og transformert med variansstabiliserende
+transformasjon (VST) i DESeq2 (Love et al. 2014).</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Minste antall prøver: 20 % av alle prøvene, rundet opp</span></span>
 <span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>min.samples <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(<span class="fl">0.20</span> <span class="sc">*</span> <span class="fu">ncol</span>(counts))</span>
 <span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a></span>
@@ -1866,8 +1839,8 @@ al. 2014).</p>
 <span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a><span class="fu">dim</span>(expr)</span></code></pre></div>
 <pre><code>[1] 21487   289</code></pre>
 </div>
-<div id="utforskende-analyse" class="section level2" number="3.4">
-<h2><span class="header-section-number">3.4</span> Utforskende
+<div id="utforskende-analyse" class="section level2" number="3.3">
+<h2><span class="header-section-number">3.3</span> Utforskende
 analyse</h2>
 <p>For å undersøke de største variasjonsmønstrene i genuttrykket brukte
 vi prinsipalkomponentanalyse (PCA) av alle VST-genene. Prøvene ble
@@ -1875,8 +1848,8 @@ farget etter diagnose og Braak-stadium for å se om disse variablene
 samsvarte med mønstrene. Likheter mellom prøvene ble undersøkt med
 hierarkisk klustering (euklidsk avstand, complete linkage).</p>
 </div>
-<div id="koekspresjonsnettverk" class="section level2" number="3.5">
-<h2><span class="header-section-number">3.5</span>
+<div id="koekspresjonsnettverk" class="section level2" number="3.4">
+<h2><span class="header-section-number">3.4</span>
 Koekspresjonsnettverk</h2>
 <p>Et koekspresjonsnettverk ble bygget fra alle 21 487 genene med WGCNA
 (Langfelder &amp; Horvath 2008), slik at bare positive korrelerte gener
@@ -1888,8 +1861,8 @@ sammenslåing 0,25). Gener uten modul får fargen grey. Fordi WGCNA ga
 ulike moduler på to datamaskiner, ble modulene lagret i én fil og brukt
 i alle videre analyser.</p>
 </div>
-<div id="moduler-og-kliniske-variabler" class="section level2" number="3.6">
-<h2><span class="header-section-number">3.6</span> Moduler og kliniske
+<div id="moduler-og-kliniske-variabler" class="section level2" number="3.5">
+<h2><span class="header-section-number">3.5</span> Moduler og kliniske
 variabler</h2>
 <p>Hver modul ble oppsummert med sin eigengene, den første
 prinsipalkomponenten av modulens gener. Eigengenene ble korrelert med
@@ -1902,21 +1875,23 @@ diagnose, med F-tester. P-verdiene ble justert med
 Benjamini–Hochberg-metoden, og FDR &lt; 0,05 ble regnet som signifikant
 (Benjamini &amp; Hochberg 1995).</p>
 </div>
-<div id="funksjonell-anrikning" class="section level2" number="3.7">
-<h2><span class="header-section-number">3.7</span> Funksjonell
+<div id="funksjonell-anrikning" class="section level2" number="3.6">
+<h2><span class="header-section-number">3.6</span> Funksjonell
 anrikning</h2>
 <p>Fire moduler (pink, brown, magenta og green) ble valgt ut til
-funksjonell analyse.
-<!-- TODO: legg til én setning om HVORFOR disse fire ble valgt -->
-Anrikning av Gene Ontology biologiske prosesser og KEGG-pathways ble
-testet med clusterProfiler (Xu et al. 2024), med alle nettverksgenene
-som bakgrunn. P-verdiene ble justert med Benjamini–Hochberg-metoden, med
-FDR &lt; 0,05 som grense. Mulige oppstrøms regulatorer ble undersøkt med
-ChEA 2022-biblioteket i Enrichr, som inneholder kjente målgener for
+funksjonell analyse. Pink og brown ble valgt fordi de hadde de sterkeste
+positive og negative korrelasjonene med både diagnose og Braak-stadium,
+magenta fordi den bare var assosiert med Braak-stadium i den felles
+modellen, og green fordi den bare var assosiert med diagnose. Anrikning
+av Gene Ontology biologiske prosesser og KEGG-pathways ble testet med
+clusterProfiler (Xu et al. 2024), med alle nettverksgenene som bakgrunn.
+P-verdiene ble justert med Benjamini–Hochberg-metoden, med FDR &lt; 0,05
+som grense. Mulige oppstrøms regulatorer ble undersøkt med ChEA
+2022-biblioteket i Enrichr, som inneholder kjente målgener for
 transkripsjonsfaktorer (Kuleshov et al. 2016).</p>
 </div>
-<div id="differensielt-uttrykk-og-pathway-analyse" class="section level2" number="3.8">
-<h2><span class="header-section-number">3.8</span> Differensielt uttrykk
+<div id="differensielt-uttrykk-og-pathway-analyse" class="section level2" number="3.7">
+<h2><span class="header-section-number">3.7</span> Differensielt uttrykk
 og pathway-analyse</h2>
 <p>Differensielt uttrykk ble testet med DESeq2 på de filtrerte
 råtellingene i de 287 prøvene med fullstendig informasjon, med designet
@@ -1929,15 +1904,15 @@ Log2-foldendringer for AD mot kontroll ble lagt inn i KEGG-pathwayen for
 glutamaterg synapse (hsa04724) med pathview (Luo &amp; Brouwer
 2013).</p>
 </div>
-<div id="hub-gener" class="section level2" number="3.9">
-<h2><span class="header-section-number">3.9</span> Hub-gener</h2>
+<div id="hub-gener" class="section level2" number="3.8">
+<h2><span class="header-section-number">3.8</span> Hub-gener</h2>
 <p>Hub-gener ble definert som de ti genene med høyest modultilhørighet
 (kME) i hver valgt modul, altså sterkest korrelasjon med modulens
 eigengene. Vi undersøkte om hub-genene også var signifikante i
 DESeq2-analysene.</p>
 </div>
-<div id="programvare" class="section level2" number="3.10">
-<h2><span class="header-section-number">3.10</span> Programvare</h2>
+<div id="programvare" class="section level2" number="3.9">
+<h2><span class="header-section-number">3.9</span> Programvare</h2>
 <p>Alle analysene ble gjort i R med DESeq2, WGCNA, clusterProfiler,
 org.Hs.eg.db, enrichR , pathview, enrichplot, patchwork og ggplot2.</p>
 </div>
@@ -3467,10 +3442,10 @@ mulig å skille effektene.</p>
 <h2><span class="header-section-number">5.2</span> Moduler som bare
 følger Braak</h2>
 <p>Magenta og grey60 var signifikant assosiert med Braak-stadium, men
-ikke diagnose i den felles modellen. Modulen var anriket for
-myelinisering, og flere hub-gener, CNP, FA2H og GAL3ST1, som er typiske
-gener i oligodendrocytter som lager myelin. Ingen av hub-genene var
-signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i
+ikke diagnose i den felles modellen. Magenta-modulen var anriket for
+myelinisering, og flere hub-gener, som CNP, FA2H og GAL3ST1, er typiske
+gener i oligodendrocytter, cellene som lager myelin. Ingen av hub-genene
+var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i
 myelin følger spredningen av tau-patologi tettere enn symptomene
 (Nasrabady et al. 2018).</p>
 </div>
@@ -3503,14 +3478,68 @@ begge ble inkludert i modellen, må resultatene tolkes forsiktig.</p>
 </div>
 <div id="konklusjon" class="section level2" number="5.5">
 <h2><span class="header-section-number">5.5</span> Konklusjon</h2>
-<p>Samlet tyder resultatene på at mye av genuttrykket i fusiform gyrus
-følger både diagnose og patologi, mens myelinrelaterte gener kan være
-spesielt knyttet til Braak-stadium. Dette bør testes videre med
-enkeltkjernedata (snRNA-seq), som kan skille celletypene.</p>
+<p>Fire av seks Braak-assosierte moduler var også assosiert med
+Alzheimer-diagnose, men myelinmodulen magenta var bare assosiert med
+Braak-stadium. Funksjonell analyse av utvalgte moduler identifiserte
+blant annet synaptisk signalering, kromatinorganisering og
+myelinisering. Resultatene viser delvis overlappende transkripsjonelle
+assosiasjoner med diagnose og nevropatologisk sykdomsstadium. Den sterke
+sammenhengen mellom diagnose og Braak-stadium begrenser imidlertid
+muligheten til å identifisere sykdomsstadiespesifikke
+genuttrykksmønstre.</p>
 </div>
 </div>
 <div id="referanser" class="section level1" number="6">
 <h1><span class="header-section-number">6</span> Referanser</h1>
+<p>Benjamini Y, Hochberg Y (1995). Controlling the false discovery rate:
+a practical and powerful approach to multiple testing. <em>Journal of
+the Royal Statistical Society: Series B</em>, 57(1), 289–300.</p>
+<p>Braak H, Braak E (1991). Neuropathological stageing of
+Alzheimer-related changes. <em>Acta Neuropathologica</em>, 82(4),
+239–259.</p>
+<p>Kuleshov MV et al. (2016). Enrichr: a comprehensive gene set
+enrichment analysis web server 2016 update. <em>Nucleic Acids
+Research</em>, 44(W1), W90–W97.</p>
+<p>Langfelder P, Horvath S (2008). WGCNA: an R package for weighted
+correlation network analysis. <em>BMC Bioinformatics</em>, 9, 559.</p>
+<p>Love MI, Huber W, Anders S (2014). Moderated estimation of fold
+change and dispersion for RNA-seq data with DESeq2. <em>Genome
+Biology</em>, 15, 550.</p>
+<p>Luo W, Brouwer C (2013). Pathview: an R/Bioconductor package for
+pathway-based data integration and visualization.
+<em>Bioinformatics</em>, 29(14), 1830–1831.</p>
+<p>Nasrabady SE et al. (2018). White matter changes in Alzheimer’s
+disease: a focus on myelin and oligodendrocytes. <em>Acta
+Neuropathologica Communications</em>, 6, 22.</p>
+<p>Ribeiro-dos-Santos A, Brito LM, Araújo GS (2023). The fusiform gyrus
+exhibits differential gene-gene co-expression in Alzheimer’s disease.
+<em>Frontiers in Aging Neuroscience</em>, 15, 1138336.</p>
+<p>Srinivasan K et al. (2020). Alzheimer’s patient microglia exhibit
+enhanced aging and unique transcriptional activation. <em>Cell
+Reports</em>, 31(13), 107843.</p>
+<p>Xu S et al. (2024). Using clusterProfiler to characterize multiomics
+data. <em>Nature Protocols</em>, 19, 3292–3320.</p>
+</div>
+<div id="bruk-av-generativ-ki-summary-of-gen-ai-use" class="section level1" number="7">
+<h1><span class="header-section-number">7</span> Bruk av generativ KI
+(Summary of Gen AI use)</h1>
+<p>I prosjektet ble Claude (Anthropic), via Claude Code, brukt til:</p>
+<ul>
+<li>forklaringer av metodene og R-koden</li>
+<li>å rydde strukturen i rapporten: overskrifter, rekkefølge på chunker,
+cache, figurtekster og figurnummer</li>
+<li>kode for nedlasting av data og for tabellen med
+prøveinformasjon</li>
+<li>et oppsett i GitHub Actions som lagde de samme WGCNA-modulene
+uansett datamaskin</li>
+<li>feilsøking når rapporten ikke ville knitte</li>
+<li>koden til Venn-diagrammet (figur 5)</li>
+<li>eksempeltekster til abstrakt, innledning, metode, resultater og
+diskusjon, som vi deretter skrev om og redigerte</li>
+</ul>
+<p>Alle tall i teksten er kontrollert mot resultatene fra koden, og
+referansene er kontrollert i PubMed.</p>
+<!-- Charlene: legg til din egen KI-bruk her -->
 </div>
 
 
