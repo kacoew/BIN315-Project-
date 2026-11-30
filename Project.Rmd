@@ -1,5 +1,5 @@
 ---
-title: "Genmoduler i fusiform gyrus som følger Braak-stadium ved Alzheimers sykdom"
+title: "Er alle genmodulene som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?"
 author: "Kachina A Øwre & Charlene A Boyle"
 date: "2026-10-27"
 output:
@@ -29,7 +29,7 @@ Gener som jobber sammen har ofte korrelert uttrykk. WGCNA samler gener i moduler
 
 ## Forskningsspørsmål
 
-Er genmodulene (koekspresjonsmoduler) som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?
+Er alle genmodulene som er assosiert med Braak-stadium i fusiform gyrus, de samme som er assosiert med Alzheimer-diagnose, og hvilke funksjoner har de?
 
 Diagnose: Hvilke genmoduler er assosiert med Alzheimer?
 
@@ -174,9 +174,9 @@ Hub-gener ble definert som de ti genene med høyest modultilhørighet (kME) i hv
 
 ## Programvare
 
-Alle analysene ble gjort i R (versjon `r getRversion()`) med DESeq2 (`r packageVersion("DESeq2")`), WGCNA (`r packageVersion("WGCNA")`), clusterProfiler (`r packageVersion("clusterProfiler")`), org.Hs.eg.db (`r packageVersion("org.Hs.eg.db")`), enrichR (`r packageVersion("enrichR")`), pathview (`r packageVersion("pathview")`), enrichplot, patchwork og ggplot2 (`r packageVersion("ggplot2")`).
+Alle analysene ble gjort i R med DESeq2, WGCNA, clusterProfiler, org.Hs.eg.db, enrichR , pathview, enrichplot, patchwork og ggplot2.
 
-# Resultater
+# Resultater og analyser
 
 
 ```{r, PCA, alzheimer og kontrollgruppe}
@@ -206,6 +206,8 @@ ggplot(pca.data, aes(x = PC1, y = PC2, color = diagnosis)) +
   theme_bw()
 ```
 
+**Figur 1.** PCA av VST-transformert genuttrykk. Hvert punkt representerer en prøve, farget etter diagnose.
+
 ```{r, PCA Braak stadium}
 # Legg til Braak-stadium i riktig rekkefølge
 pca.data$braak <- factor(
@@ -226,9 +228,7 @@ ggplot(pca.data, aes(x = PC1, y = PC2, color = braak)) +
 
 ```
 
-![Figur 1.PCA av VST-transformert genuttrykk. Hvert punkt representerer en prøve, farget etter diagnose.](figures/PCA_diagnosis.png)
-
-![Figur 2. Samme PCA som i figur 1, men med prøvene farget etter Braak-stadium.](figures/PCA_Braak-stadium.png)
+**Figur 2.** Samme PCA som i figur 1, men med prøvene farget etter Braak-stadium.
 
 PC1 forklarte 26 % og PC2 forklarte 22 % av variasjonen i genuttrykket. Begge figurene viser samme PCA, men med ulik fargelegging. Alzheimer-gruppen og kontrollgruppen overlappet, men kontrollprøvene lå hovedsakelig mot høyre langs PC1, mens Alzheimer-prøvene var mer spredt (figur 1). Prøver med høyere Braak-stadium hadde en tendens til å ligge mot venstre langs PC1, mens lavere stadier oftere lå mot høyre (figur 2). Det var likevel ingen tydelig atskillelse mellom gruppene.
 
@@ -486,7 +486,7 @@ WGCNA::labeledHeatmap(
 
 ```
 
-![Figur 4. Modulenes korrelasjoner med Alzheimer-diagnose og Braak-stadium. Rødt viser positiv og blått negativ korrelasjon. * markerer FDR < 0,05. Ujusterte analyser.](figures/Heatmap.png)
+**Figur 4.** Modulenes korrelasjoner med Alzheimer-diagnose og Braak-stadium. Rødt viser positiv og blått negativ korrelasjon. * markerer FDR < 0,05. Ujusterte analyser.
 
 I de ujusterte analysene var 13 moduler signifikant assosiert med Alzheimer-diagnose og 11 med Braak-stadium (FDR < 0,05). Alle de 11 Braak-assosierte modulene var også assosiert med diagnose (figur 4). Pink-modulen hadde den sterkeste positive korrelasjonen med begge variablene (henholdsvis 0,42 og 0,43), mens brown-modulen hadde den sterkeste negative korrelasjonen (−0,38 og −0,37).
 
@@ -611,7 +611,7 @@ joint.results
 
 ```
 
-Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer. Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, blant dem green, bare var assosiert med diagnose.
+Etter justering for alder og kjønn var 12 moduler signifikant assosiert med Alzheimer. Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var bare assosiert med diagnose.
 
 
 
@@ -747,7 +747,7 @@ ggsave("GO_modules.png", go.figure,
        
 ```
 
-![Figur 5. GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.](figures/GO.png)
+**Figur 5.** GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.
 
 GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 5). Alle disse funnene hadde justert p-verdi < 0,05.
 
@@ -1133,11 +1133,6 @@ hub.genes
 ```
 
 Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak. I magenta-modulen var FA2H, DBNDD2 og CNP de sterkeste hub-genene, og GAL3ST1 var også blant de ti. Ingen av dem var assosiert med diagnose, og tre var assosiert med Braak-stadium. I green-modulen var alle ti hub-genene assosiert med diagnose og to med Braak-stadium.
-
-
-```{r}
-
-```
 
 
 # Diskusjon
