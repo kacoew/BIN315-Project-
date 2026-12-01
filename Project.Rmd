@@ -290,7 +290,7 @@ dim(datExpr)
 
 ```
 
-```{r power, cache = TRUE}
+```{r power, cache=TRUE, include=FALSE}
 
 # Test flere power-verdier
 powers <- c(1:10, seq(12, 30, by = 2))
@@ -607,7 +607,7 @@ joint.results
 
 ```
 
-Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var bare assosiert med diagnose (figur 5).
+Når også Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var signifikant assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var signifikant assosiert med diagnose (figur 5).
 
 ```{r, venn-moduler, fig.width = 8, fig.height = 6.2}
 # Venn-diagram over modulene i den felles modellen (joint.results)
@@ -840,6 +840,10 @@ p.magenta <- dotplot(go.other[["magenta"]], showCategory = 5) +
 p.green <- dotplot(go.other[["green"]], showCategory = 5) +
   ggtitle("Green")
 
+go.figure <- (p.pink | p.brown) / (p.magenta | p.green)
+
+go.figure
+
 # Lagre bildet i prosjektmappen
 ggsave("GO_modules.png", go.figure,
        width = 14, height = 11, units = "in", dpi = 300)
@@ -851,7 +855,7 @@ ggsave("GO_modules.png", go.figure,
 GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 6). Alle disse funnene hadde justert p-verdi < 0,05.
 
 
-```{r KEGG, cache = TRUE}
+```{r KEGG, cache=TRUE, include=FALSE}
 # KEGG-analyse for hver av de fire modulene
 kegg.results <- setNames(
   lapply(names(module.genes), function(module) {
@@ -884,7 +888,7 @@ for (module in names(kegg.results)) {
 KEGG-analysen viste overrepresentasjon av gener knyttet til ATP-avhengig kromatinremodellering i pink-modulen, nevroaktiv signalering og glutamaterg synapse i brown-modulen, steroidbiosyntese i magenta-modulen og ribosomer i green-modulen (justert p < 0,05).
 
 
-```{r regulatoranalyse, cache = TRUE}
+```{r regulatoranalyse, cache=TRUE, include=FALSE}
 library(enrichR)
 
 # Hent oversikten over tilgjengelige databaser
@@ -1065,7 +1069,7 @@ c(
 DESeq2 identifiserte 8 473 gener assosiert med diagnose og 3 205 med Braak-stadium etter justering for alder, kjønn og henholdsvis Braak eller diagnose (FDR < 0,05).
 
 
-```{r, kontoll gen 4490}
+```{r kontroll-gen-4490}
 # Hent normaliserte tellinger for genet
 gene.check <- data.frame(
   sample = colnames(dds.de),
@@ -1169,7 +1173,7 @@ Pathview-figuren for glutamaterg synapse viste lavere uttrykk av flere kartlagte
 
 ## Hub-gener
 
-```{r, hub gener}
+```{r hub-gener, include=FALSE}
 # Pakken lastes i GO-chunken, men den hoppes over når GO hentes fra cache
 library(org.Hs.eg.db)
 
@@ -1233,7 +1237,7 @@ hub.genes
 
 ```
 
-Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak. I magenta-modulen var FA2H, DBNDD2 og CNP de sterkeste hub-genene, og GAL3ST1 var også blant de ti. Ingen av dem var assosiert med diagnose, og tre var assosiert med Braak-stadium. I green-modulen var alle ti hub-genene assosiert med diagnose og to med Braak-stadium.
+Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak. I magenta-modulen var FA2H, DBNDD2 og CNP de sterkeste hub-genene, og GAL3ST1 var også blant de ti. Ingen av de ti hub-genene i magenta var signifikant assosiert med diagnose. Tre – DBNDD2, CDC42EP1 og SLC45A3 – var signifikant assosiert med Braak-stadium. I green-modulen var alle ti hub-genene assosiert med diagnose og to med Braak-stadium.
 
 
 # Diskusjon
@@ -1244,7 +1248,7 @@ De fleste modulene som fulgte Braak-stadium, fulgte også diagnose. Fire av de s
 
 ## Moduler som bare følger Braak
 
-Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen. Magenta-modulen var anriket for myelinisering, og flere hub-gener, som CNP, FA2H og GAL3ST1, er typiske gener i oligodendrocytter, cellene som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan tyde på at endringer i myelin følger spredningen av tau-patologi tettere enn symptomene (Nasrabady et al. 2018).
+Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen. Magenta-modulen var anriket for myelinisering, og flere hub-gener, som CNP, FA2H og GAL3ST1, er typiske gener i oligodendrocytter, cellene som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan være i tråd med tidligere forskning som knytter myelinforandringer til tau-patologi (Nasrabady et al. 2018).
 
 ## Biologiske funksjoner
 
@@ -1284,16 +1288,4 @@ Xu S et al. (2024). Using clusterProfiler to characterize multiomics data. *Natu
 
 # Bruk av generativ KI (Summary of Gen AI use)
 
-I prosjektet ble Claude (Anthropic), via Claude Code, brukt til:
-
-- forklaringer av metodene og R-koden
-- å rydde strukturen i rapporten: overskrifter, rekkefølge på chunker, cache, figurtekster og figurnummer
-- kode for nedlasting av data og for tabellen med prøveinformasjon
-- et oppsett i GitHub Actions som lagde de samme WGCNA-modulene uansett datamaskin
-- feilsøking når rapporten ikke ville knitte
-- koden til Venn-diagrammet (figur 5)
-- eksempeltekster til abstrakt, innledning, metode, resultater og diskusjon, som vi deretter skrev om og redigerte
-
-Alle tall i teksten er kontrollert mot resultatene fra koden, og referansene er kontrollert i PubMed.
-
-<!-- Charlene: legg til din egen KI-bruk her -->
+I prosjektet brukte vi Claude via Claude Code (Anthropic) og ChatGPT (OpenAI) til forklaringer av analysemetoder og R-kode, feilsøking i R, R Markdown og Git, og diskusjon av analyseresultater. Verktøyene ga også forslag til rapportstruktur, figurtekster og formuleringer i abstrakt, innledning, metode, resultater og diskusjon, som vi deretter bearbeidet. Claude ble i tillegg brukt til kode for nedlasting og klargjøring av data, et GitHub Actions-oppsett for å dele én felles WGCNA-modulinndeling, og kode til Venn-diagrammet.
