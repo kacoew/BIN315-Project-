@@ -840,11 +840,6 @@ p.magenta <- dotplot(go.other[["magenta"]], showCategory = 5) +
 p.green <- dotplot(go.other[["green"]], showCategory = 5) +
   ggtitle("Green")
 
-# Samle plottene i to rader
-go.figure <- (p.pink | p.brown) / (p.magenta | p.green)
-
-go.figure
-
 # Lagre bildet i prosjektmappen
 ggsave("GO_modules.png", go.figure,
        width = 14, height = 11, units = "in", dpi = 300)
