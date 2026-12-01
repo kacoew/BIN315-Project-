@@ -842,7 +842,7 @@ p.green <- dotplot(go.other[["green"]], showCategory = 5) +
 
 go.figure <- (p.pink | p.brown) / (p.magenta | p.green)
 
-go.figure
+
 
 # Lagre bildet i prosjektmappen
 ggsave("GO_modules.png", go.figure,
