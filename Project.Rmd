@@ -18,7 +18,7 @@ knitr::opts_chunk$set(echo = TRUE, comment = NA, warning = FALSE, message = FALS
 
 # Abstrakt
 
-Alzheimer-diagnose (AD) og Braak-stadium beskriver klinisk sykdom og utbredelse av tau-patologi. Bulk RNA-seq fra 219 AD-pasienter og 70 kontroller ble analysert med WGCNA, som identifiserte 20 moduler. I en felles modell med diagnose, Braak, alder og kjønn var ti moduler signifikant assosiert med diagnose, seks med Braak og fire med begge. Brown var anriket for synapsegener og hadde lavere ME-verdi ved AD. Magenta var anriket for myelingener og signifikant assosiert med Braak, men ikke diagnose. Resultatene viste delvis overlappende genuttrykksassosiasjoner med diagnose og nevropatologisk stadium.
+Alzheimer-diagnose (AD) og Braak-stadium beskriver klinisk sykdom og utbredelse av tau-patologi. Bulk RNA-seq fra 219 AD-pasienter og 70 kontroller ble analysert med WGCNA, som identifiserte 20 moduler. I en felles modell med diagnose, Braak, alder og kjønn var ti moduler signifikant assosiert med diagnose, seks med Braak og fire med begge. Brown var anriket for synapsegener og hadde lavere uttrykk ved AD. Magenta var anriket for myelingener og signifikant assosiert med Braak, men ikke diagnose. Resultatene viste delvis overlappende genuttrykksassosiasjoner med diagnose og nevropatologisk stadium.
 
 # Innledning
 
@@ -148,7 +148,7 @@ Modulenes eigengenes (første prinsipalkomponent) ble korrelert med diagnose (AD
 
 ## Funksjonell anrikning 
 
-Pink og brown ble valgt for funksjonell analyse grunnet sterkest positiv og negativ korrelasjon med diagnose og Braak. Magenta og green representerte signifikante assosiasjoner med bare Braak og bare diagnose i den felles modellen. GO- og KEGG-anrikning ble testet med clusterProfiler (Xu et al. 2024), med alle nettverksgenene som bakgrunn, BH-korreksjon og FDR < 0,05. Mulige regulatorer ble undersøkt med ChEA_2022 i Enrichr (Kuleshov et al. 2016).
+Pink og brown ble valgt for funksjonell analyse grunnet sterkest positiv og negativ korrelasjon med diagnose og Braak. Magenta og green ble valgt fordi magenta bare var signifikant assosiert med Braak og green bare med diagnose i den felles modellen. GO- og KEGG-anrikning ble testet med clusterProfiler (Xu et al. 2024), med alle nettverksgenene som bakgrunn, BH-korreksjon og FDR < 0,05. Mulige regulatorer ble undersøkt med ChEA_2022 i Enrichr (Kuleshov et al. 2016).
 
 
 ## Differensielt uttrykk og pathway-analyse 
@@ -604,7 +604,7 @@ joint.results
 
 ```
 
-Når Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var signifikant assosiert med Braak-stadium, mens seks moduler, cyan, green, lightcyan, lightgreen, lightyellow og tan var signifikant assosiert med diagnose (figur 5).
+Når Braak-stadium ble inkludert i modellen, var 10 moduler assosiert med diagnose og seks med Braak-stadium. Fire moduler – blue, brown, pink og red – var assosiert med begge (FDR < 0,05). Magenta og grey60 var bare signifikant assosiert med Braak-stadium, mens seks moduler – cyan, green, lightcyan, lightgreen, lightyellow og tan – bare var signifikant assosiert med diagnose (figur 5).
 
 ```{r, venn-moduler, fig.width = 8, fig.height = 6.2}
 # Venn-diagram over modulene i den felles modellen (joint.results)
@@ -955,7 +955,7 @@ Regulatoranalysen viste overrepresentasjon av kjente målgener for blant annet F
 
 ## Differensielt uttrykk
 
-Vi testet hvert gen hver for seg som støtte til spørsmål 1 og 2
+Vi testet hvert gen hver for seg som støtte til spørsmål 1 og 2.
 
 ```{r, DESeq2-klargjoring}
 # Lag en egen kopi av prøveinformasjonen
@@ -1063,7 +1063,7 @@ c(
 DESeq2 identifiserte 8 473 gener assosiert med diagnose og 3 205 med Braak-stadium etter justering for alder, kjønn og henholdsvis Braak eller diagnose (FDR < 0,05).
 
 
-```{r kontroll-gen-4490}
+```{r kontroll-gen-4490, fig.show = "hold"}
 # Hent normaliserte tellinger for genet
 gene.check <- data.frame(
   sample = colnames(dds.de),
@@ -1084,6 +1084,10 @@ ggplot2::ggplot(
   )
 ) +
   ggplot2::geom_jitter(width = 0.15, height = 0, alpha = 0.7) +
+  # Samme farger som i figur 1 og 3 (AD = laks, kontroll = turkis)
+  ggplot2::scale_color_manual(
+    values = c(AD = "#F8766D", control = "#00BFC4")
+  ) +
   ggplot2::labs(
     title = "Kontroll av gen 4490",
     x = "Braak-stadium",
@@ -1254,7 +1258,7 @@ Bulk RNA-seq kan ikke skille endret cellesammensetning fra uttrykksendringer inn
 
 ## Konklusjon
 
-Fire av seks Braak-assosierte moduler var også assosiert med diagnose i den felles justerte modellen. Utvalgte moduler var knyttet til synaptisk signalering, kromatinorganisering og myelinisering. Diagnose og Braak viste dermed delvis overlappende genuttrykksassosiasjoner, men deres tette sammenheng begrenser muligheten til å skille dem.
+Fire av seks Braak-assosierte moduler var også assosiert med diagnose i den felles justerte modellen. Ikke alle var altså de samme: magenta og grey60 var bare assosiert med Braak-stadium. Utvalgte moduler var knyttet til synaptisk signalering, kromatinorganisering og myelinisering. Diagnose og Braak viste dermed delvis overlappende genuttrykksassosiasjoner, men deres tette sammenheng begrenser muligheten til å skille dem.
 
 # Referanser
 
