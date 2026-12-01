@@ -17,15 +17,16 @@ knitr::opts_chunk$set(echo = TRUE, comment = NA, warning = FALSE, message = FALS
 ```
 
 # Abstrakt
-Alzheimers sykdom (AD) diagnostiseres ut fra symptomer, mens spredningen av tau-patologi i hjernen beskrives med Braak-stadium. Vi undersøkte om genmodulene som er assosiert med Braak-stadium i fusiform gyrus, er de samme som er assosiert med AD-diagnose. Vi analyserte bulk RNA-seq fra 219 AD-pasienter og 70 kontroller. Vi fant med WGCNA 20 koekspresjonsmoduler som ble testet mot diagnose og Braak-stadium, justert for alder og kjønn. Ti moduler var assosiert med diagnose og seks med Braak-stadium. Fire moduler var assosiert med begge. Brown-modulen var anriket for synapsegener og hadde lavere uttrykk ved AD. Magenta-modulen var anriket for myelingener og bare assosiert med Braak-stadium. De fleste Braak-assosierte modulene fulgte altså også diagnose, men myelinrelatert genuttrykk kan følge tau-patologien tettere enn diagnosen.
+
+Alzheimer-diagnose (AD) og Braak-stadium beskriver henholdsvis klinisk sykdom og utbredelse av tau-patologi. Vi undersøkte om de samme genmodulene i fusiform gyrus var assosiert med begge. Bulk RNA-seq fra 219 AD-pasienter og 70 kontroller ble analysert med WGCNA, som identifiserte 20 moduler. I en felles modell med diagnose, Braak, alder og kjønn var ti moduler signifikant assosiert med diagnose, seks med Braak og fire med begge. Brown var anriket for synapsegener og hadde lavere ME-verdi ved AD. Magenta var anriket for myelingener og signifikant assosiert med Braak, men ikke diagnose. Resultatene viste dermed delvis overlappende genuttrykksassosiasjoner med diagnose og nevropatologisk stadium.
 
 # Innledning
-Alzheimers sykdom er en nevrodegenerativ sykdom som fører til demens. Dette kjennetegnes av amyloid-β-plakk og floker av tau-protein i hjernen (Ribeiro-dos-Santos et al. 2023). Tau-flokene sprer seg i et fast mønster. Braak-stadium (I–VI) beskriver hvor langt spredningen har kommet fra området ved entorhinal cortex (I–II), via limbiske områder som hippocampus (III–IV), til store deler av hjernebarken (V–VI) (Braak & Braak 1991).
 
-Diagnosen AD settes ut fra symptomer mens personen lever, mens Braak-stadium bestemmes etter døden. Derfor er det nyttig å skille genuttrykk som følger patologien, fra genuttrykk som følger diagnosen. Fusiform gyrus ligger i temporallappen og er viktig for å gjenkjenne ansikter og objekter. Temporallappen rammes tidligere i sykdomsforløpet enn frontallappen (Srinivasan et al. 2020). Ribeiro-dos-Santos et al. (2023) fant koekspresjonsmoduler i fusiform gyrus i det samme datasettet som vi bruker, men de sammenlignet bare AD-pasienter og kontroller. Det er derfor ukjent om noen moduler følger Braak-stadium mer enn diagnosen.
+Alzheimers sykdom kjennetegnes av amyloid-β-plakk og tau-floker i hjernen (Ribeiro-dos-Santos et al. 2023). Braak-stadium I–VI beskriver tau-patologiens utbredelse fra entorhinale områder til store deler av hjernebarken (Braak & Braak 1991). Klinisk diagnose og nevropatologisk stadium er beslektede, men forskjellige mål.
 
-Gener som jobber sammen har ofte korrelert uttrykk. WGCNA samler gener i moduler og oppsummerer hver modul med én verdi per prøve, en eigengene (Langfelder & Horvath 2008). Eigengenene kan da testes mot kliniske variabler, som diagnose og Braak-stadium.
+Fusiform gyrus er viktig for gjenkjenning av ansikter og objekter. Ribeiro-dos-Santos et al. (2023) undersøkte koekspresjonsmoduler i dette området i samme datasett, med sammenligning av AD og kontroller. Vi undersøkte hvilke modulassosiasjoner som var felles for diagnose og Braak, og hvilke som bestod etter gjensidig justering.
 
+WGCNA grupperer gener med lignende uttrykksmønstre og oppsummerer modulene med eigengenes, som kan testes mot kliniske variabler (Langfelder & Horvath 2008).
 
 ## Forskningsspørsmål
 
@@ -38,16 +39,12 @@ Gener som jobber sammen har ofte korrelert uttrykk. WGCNA samler gener i moduler
 
 # Metode
 
-Vi fulgte et ikke-veiledet analyseløp (unsupervised learning). Etter forbehandling og en utforskende analyse fant vi genmoduler med WGCNA, testet om modulene var assosiert med diagnose og Braak-stadium, og undersøkte hvilke funksjoner de har. Differensielt uttrykk og pathway-analyse ble brukt som støtte.
+Vi identifiserte genmoduler med WGCNA og undersøkte deres sammenhenger med diagnose, Braak-stadium og biologiske funksjoner. Differensielt uttrykk og pathway-analyse ble brukt som støtte. 
 
 
 ## Data
 
-Genuttrykksdataene ble hentet fra Gene Expression Omnibus (GEO; tilgangsnummer GSE125583) (Srinivasan et al. 2020). 
-
-Datasettet består av bulk RNA-seq av post mortem-vev fra fusiform gyrus fra 219 pasienter med AD og 70 aldersmatchede, nevrologisk friske kontroller, sekvensert på Illumina HiSeq 2500.
-
-Vi brukte tabellen med rå gentellinger laget av NCBI (reads mappet mot GRCh38.p13; 39 376 gener). Diagnose, alder, kjønn og Braak-stadium (I–VI) ble hentet fra GEO series matrix. Vi kontrollerte at prøve-ID-ene i gentellingstabellen og prøveinformasjonen samsvarte og sto i samme rekkefølge.
+Vi analyserte bulk RNA-seq fra post mortem-vev fra fusiform gyrus hos 219 AD-pasienter og 70 kontroller (GEO: GSE125583; Srinivasan et al. 2020). NCBIs råtellingstabell omfattet 39 376 gener, kartlagt mot GRCh38.p13. Diagnose, alder, kjønn og Braak-stadium ble hentet fra GEO series matrix. Prøve-ID-er og rekkefølge ble kontrollert mellom tellinger og prøveinformasjon.
 
 
 ```{bash download, eval=FALSE}
@@ -137,24 +134,24 @@ dim(expr)
 
 ## Utforskende analyse
 
-For å undersøke de største variasjonsmønstrene i genuttrykket brukte vi prinsipalkomponentanalyse (PCA) av alle VST-genene. Prøvene ble farget etter diagnose og Braak-stadium for å se om disse variablene samsvarte med mønstrene. Likheter mellom prøvene ble undersøkt med hierarkisk klustering (euklidsk avstand, complete linkage).
+PCA av VST-transformert genuttrykk ble brukt til å undersøke variasjon mellom prøvene, med fargelegging etter diagnose og Braak-stadium. Prøvelikhet ble også undersøkt med hierarkisk klustering med euklidsk avstand og complete linkage.
 
 ## Koekspresjonsnettverk 
 
-Et koekspresjonsnettverk ble bygget fra alle 21 487 genene med WGCNA (Langfelder & Horvath 2008), slik at bare positive korrelerte gener havnet i samme modul. Soft-thresholding power ble satt til 20, den laveste verdien som ga et tilnærmet skalafritt nettverk (R² ≥ 0,80). Modulene ble funnet med `blockwiseModules` (maksimal blokkstørrelse 5 000 gener, minste modulstørrelse 40, terskel for sammenslåing 0,25). Gener uten modul får fargen grey. Fordi WGCNA ga ulike moduler på to datamaskiner, ble modulene lagret i én fil og brukt i alle videre analyser.
+Et signert WGCNA-nettverk ble bygget fra 21 487 gener (Langfelder & Horvath 2008), med power 20, den laveste testede verdien som oppnådde R² ≥ 0,80 for skalafri tilpasning. Modulene ble identifisert med blockwiseModules() (maksimal blokkstørrelse 5 000, minste modulstørrelse 40, sammenslåingsterskel 0,25). Gener uten modultilhørighet ble merket grey. Kjøringer på to datamaskiner ga ulike modulinndelinger; én lagret inndeling ble derfor brukt i alle videre analyser.
 
 
 ## Moduler og kliniske variabler 
 
-Hver modul ble oppsummert med sin eigengene, den første prinsipalkomponenten av modulens gener. Eigengenene ble korrelert med diagnose (AD = 1, kontroll = 0; Pearson) og Braak-stadium (kodet 1–6; Spearman). Sammenhengen med diagnose ble også testet i lineære modeller justert for alder og kjønn. For å skille patologi fra klinisk diagnose ble en felles modell med diagnose, Braak-stadium (som faktor), alder og kjønn sammenlignet med reduserte modeller uten Braak-stadium eller uten diagnose, med F-tester. P-verdiene ble justert med Benjamini–Hochberg-metoden, og FDR \< 0,05 ble regnet som signifikant (Benjamini & Hochberg 1995).
+Modulenes eigengenes (første prinsipalkomponent) ble korrelert med diagnose (AD = 1, kontroll = 0; Pearson) og Braak-stadium (1–6; Spearman). Diagnoseassosiasjoner ble også testet i lineære modeller justert for alder og kjønn. En felles modell med diagnose, Braak som faktor, alder og kjønn ble sammenlignet med reduserte modeller uten henholdsvis diagnose og Braak ved F-tester. P-verdiene ble Benjamini–Hochberg-korrigert, med FDR < 0,05 som signifikansgrense (Benjamini & Hochberg 1995).
 
 ## Funksjonell anrikning 
 
-Fire moduler (pink, brown, magenta og green) ble valgt ut til funksjonell analyse. Pink og brown ble valgt fordi de hadde de sterkeste positive og negative korrelasjonene med både diagnose og Braak-stadium, magenta fordi den bare var assosiert med Braak-stadium i den felles modellen, og green fordi den bare var assosiert med diagnose. Anrikning av Gene Ontology biologiske prosesser og KEGG-pathways ble testet med clusterProfiler (Xu et al. 2024), med alle nettverksgenene som bakgrunn. P-verdiene ble justert med Benjamini–Hochberg-metoden, med FDR < 0,05 som grense. Mulige oppstrøms regulatorer ble undersøkt med ChEA 2022-biblioteket i Enrichr, som inneholder kjente målgener for transkripsjonsfaktorer (Kuleshov et al. 2016).
+Pink og brown ble valgt for funksjonell analyse grunnet sterkest henholdsvis positiv og negativ korrelasjon med diagnose og Braak. Magenta og green representerte signifikante assosiasjoner med henholdsvis bare Braak og bare diagnose i den felles modellen. GO- og KEGG-anrikning ble testet med clusterProfiler (Xu et al. 2024), med alle nettverksgenene som bakgrunn, BH-korreksjon og FDR < 0,05. Mulige regulatorer ble undersøkt med ChEA_2022 i Enrichr (Kuleshov et al. 2016).
 
 ## Differensielt uttrykk og pathway-analyse 
 
-Differensielt uttrykk ble testet med DESeq2 på de filtrerte råtellingene i de 287 prøvene med fullstendig informasjon, med designet `~ age + sex + braak + diagnosis`. AD og kontroller ble sammenlignet med en Wald-test. Effekten av Braak-stadium utover diagnose ble testet med en likelihood ratio-test mot den reduserte modellen `~ age + sex + diagnosis`, som tester alle Braak-stadiene samlet. Gener med justert p \< 0,05 ble regnet som signifikante. Log2-foldendringer for AD mot kontroll ble lagt inn i KEGG-pathwayen for glutamaterg synapse (hsa04724) med pathview (Luo & Brouwer 2013).
+DESeq2-analyser omfattet 287 prøver med fullstendig informasjon og modellen ~ age + sex + braak + diagnosis. Diagnose ble testet med Wald-test og Braak samlet med likelihood ratio-test mot modellen uten Braak (justert p < 0,05). AD-log2-foldendringer ble visualisert i glutamaterg synapse (hsa04724) med pathview (Luo & Brouwer 2013).
 
 
 ## Hub-gener 
@@ -218,7 +215,7 @@ ggplot(pca.data, aes(x = PC1, y = PC2, color = braak)) +
 
 **Figur 2.** Samme PCA som i figur 1, men med prøvene farget etter Braak-stadium.
 
-PC1 forklarte 26 % og PC2 forklarte 22 % av variasjonen i genuttrykket. Begge figurene viser samme PCA, men med ulik fargelegging. Alzheimer-gruppen og kontrollgruppen overlappet, men kontrollprøvene lå hovedsakelig mot høyre langs PC1, mens Alzheimer-prøvene var mer spredt (figur 1). Prøver med høyere Braak-stadium hadde en tendens til å ligge mot venstre langs PC1, mens lavere stadier oftere lå mot høyre (figur 2). Det var likevel ingen tydelig atskillelse mellom gruppene.
+PC1 og PC2 forklarte henholdsvis 26 % og 22 % av variasjonen i genuttrykket. Diagnosegruppene overlappet, men kontrollprøvene lå oftere mot høyre langs PC1, mens høyere Braak-stadier oftere lå mot venstre (figur 1–2).
 
 
 ```{r, clustering}
@@ -478,7 +475,7 @@ WGCNA::labeledHeatmap(
 
 **Figur 4.** Modulenes korrelasjoner med Alzheimer-diagnose og Braak-stadium. Rødt viser positiv og blått negativ korrelasjon. * markerer FDR < 0,05. Ujusterte analyser.
 
-I de ujusterte analysene var 13 moduler signifikant assosiert med Alzheimer-diagnose og 11 med Braak-stadium (FDR < 0,05). Alle de 11 Braak-assosierte modulene var også assosiert med diagnose (figur 4). Pink-modulen hadde den sterkeste positive korrelasjonen med begge variablene (henholdsvis 0,42 og 0,43), mens brown-modulen hadde den sterkeste negative korrelasjonen (−0,38 og −0,37).
+Ujustert var 13 moduler signifikant assosiert med diagnose og 11 med Braak; alle 11 var felles (FDR < 0,05). Pink hadde sterkest positiv korrelasjon med henholdsvis diagnose og Braak (0,42; 0,43), og brown sterkest negativ (−0,38; −0,37; figur 4).
 
 
 ### Diagnose justert for alder og kjønn (spørsmål 1)
@@ -719,8 +716,6 @@ plot.module.venn(joint.results)
 
 ## Funksjonell anrikning
 
-Her undersøker vi hvilke biologiske funksjoner fire utvalgte moduler har (spørsmål 3).
-
 ```{r, genlister moduler}
 
 # Kontroller at hvert gen har en modulmerking
@@ -852,7 +847,7 @@ ggsave("GO_modules.png", go.figure,
 
 **Figur 6.** GO-anrikning av biologiske prosesser i modulene pink, brown, magenta og green. Punktstørrelsen viser antall gener, fargen viser justert p-verdi, og GeneRatio viser andelen av modulens GO-annoterte gener knyttet til prosessen.
 
-GO-analysen viste at gener knyttet til nukleosomorganisering og organisering av protein–DNA-komplekser var overrepresentert i pink-modulen. I brown-modulen var gener knyttet til signaloverføring mellom nerveceller overrepresentert. Magenta-modulen hadde overrepresentasjon av gener knyttet til dannelse av myelin, det isolerende laget rundt aksoner. I green-modulen var det sterkeste funnet knyttet til proteinsyntese i cytoplasmaet (figur 6). Alle disse funnene hadde justert p-verdi < 0,05.
+GO-analysen viste overrepresentasjon av gener knyttet til nukleosomorganisering og protein–DNA-komplekser i pink, synaptisk signaloverføring i brown, myelinisering i magenta og cytoplasmatisk proteinsyntese i green (figur 6; justert p < 0,05).
 
 
 ```{r KEGG, cache=TRUE, include=FALSE}
@@ -1237,18 +1232,18 @@ hub.genes
 
 ```
 
-Blant de ti utvalgte hub-genene i hver modul var alle ti i brown-modulen signifikant assosiert med både diagnose og Braak. I pink-modulen var alle ti assosiert med diagnose og ni med Braak. I magenta-modulen var FA2H, DBNDD2 og CNP de sterkeste hub-genene, og GAL3ST1 var også blant de ti. Ingen av de ti hub-genene i magenta var signifikant assosiert med diagnose. Tre – DBNDD2, CDC42EP1 og SLC45A3 – var signifikant assosiert med Braak-stadium. I green-modulen var alle ti hub-genene assosiert med diagnose og to med Braak-stadium.
+Alle ti hub-genene i brown var signifikant assosiert med både diagnose og Braak. I pink var ti assosiert med diagnose og ni med Braak, mens tilsvarende tall for green var ti og to. Ingen av de ti hub-genene i magenta var signifikante for diagnose, mens tre – DBNDD2, CDC42EP1 og SLC45A3 – var signifikante for Braak (FDR < 0,05).
 
 
 # Diskusjon
 
 ## Diagnose og Braak overlapper
 
-De fleste modulene som fulgte Braak-stadium, fulgte også diagnose. Fire av de seks Braak-assosierte modulene (blue, brown, pink og red) var også assosiert med diagnose i felles modellen. Dette er forventet, fordi alle prøvene i Braak-stadium V og VI kom fra AD-pasienter. Bare i stadium I–IV fantes begge gruppene, og det er disse prøvene som gjør det mulig å skille effektene.
+Fire av seks Braak-assosierte moduler var også assosiert med diagnose i den felles modellen. Overlapp var forventet, siden alle prøver med Braak V–VI kom fra AD-gruppen. Begge diagnosegruppene var representert i stadium I–IV, men muligheten til å skille sammenhengene var begrenset.
 
-## Moduler som bare følger Braak
+## Moduler signifikant assosiert med Braak, men ikke diagnose
 
-Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen. Magenta-modulen var anriket for myelinisering, og flere hub-gener, som CNP, FA2H og GAL3ST1, er typiske gener i oligodendrocytter, cellene som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan være i tråd med tidligere forskning som knytter myelinforandringer til tau-patologi (Nasrabady et al. 2018).
+Magenta og grey60 var signifikant assosiert med Braak-stadium, men ikke diagnose i den felles modellen.At en modul var signifikant for én variabel, men ikke den andre, beviser ikke at sammenhengene var forskjellige i styrke. Magenta-modulen var anriket for myelinisering, og flere hub-gener, som CNP, FA2H og GAL3ST1, er typiske gener i oligodendrocytter, cellene som lager myelin. Ingen av hub-genene var signifikante for diagnose i DESeq2. Dette kan være i tråd med tidligere forskning som knytter myelinforandringer til tau-patologi (Nasrabady et al. 2018).
 
 ## Biologiske funksjoner
 
@@ -1256,13 +1251,11 @@ Brown-modulen hadde lavere uttrykk ved AD og ved høyere Braak-stadium, og var a
 
 ## Begrensninger
 
-Studien har flere begrensninger. Dataene er bulk RNA-seq, så en endring i en modul kan skyldes at andelen celletyper endres, og ikke at genuttrykket i hver celle endres. Prøvene er tatt etter døden, på ett tidspunkt, så vi kan ikke si noe om årsak og virkning. Det var få prøver i Braak-stadium I og II. Regulatoranalysen bygger på ChIP-seq fra andre celletyper, som levercellelinjer, og må tolkes forsiktig. WGCNA ga også ulike moduler på to datamaskiner, så modulgrensene er ikke helt stabile.
-
-Diagnose og Braak-stadium var tett forbundet i datasettet, noe som gjør det vanskelig å skille deres sammenhenger med genuttrykket. Selv om begge ble inkludert i modellen, må resultatene tolkes forsiktig.
+Bulk RNA-seq kan ikke skille endret cellesammensetning fra uttrykksendringer innen celletyper. Post mortem-data fra ett tidspunkt gir heller ikke grunnlag for årsaksslutninger. Få prøver i Braak I–II og tett sammenheng mellom diagnose og Braak begrenser tolkningen, også etter gjensidig justering. Regulatortreff fra andre celletyper må tolkes forsiktig. WGCNA ga ulike modulinndelinger på to datamaskiner av uavklart årsak; én lagret inndeling ble brukt videre.
 
 ## Konklusjon
 
-Fire av seks Braak-assosierte moduler var også assosiert med Alzheimer-diagnose, men myelinmodulen magenta var bare assosiert med Braak-stadium. Funksjonell analyse av utvalgte moduler identifiserte blant annet synaptisk signalering, kromatinorganisering og myelinisering. Resultatene viser delvis overlappende transkripsjonelle assosiasjoner med diagnose og nevropatologisk sykdomsstadium. Den sterke sammenhengen mellom diagnose og Braak-stadium begrenser imidlertid muligheten til å identifisere sykdomsstadiespesifikke genuttrykksmønstre.
+Fire av seks Braak-assosierte moduler var også assosiert med diagnose i den felles justerte modellen. Utvalgte moduler var knyttet til synaptisk signalering, kromatinorganisering og myelinisering. Diagnose og Braak viste dermed delvis overlappende genuttrykksassosiasjoner, men deres tette sammenheng begrenser muligheten til å skille dem.
 
 # Referanser
 
